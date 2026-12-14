@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sổ Tay Công Thức Pha Chế 2026 | Barista & Bartender SEE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F7F2E9',
+              200: '#EDE3D2',
+              300: '#DFCEB4',
+            },
+            espresso: {
+              600: '#5C3A21',
+              700: '#462A16',
+              800: '#321D0E',
+              900: '#211208',
+            },
+            matcha: {
+              100: '#E7F2E8',
+              500: '#4F8A5B',
+              600: '#3B6E46',
+              700: '#2B5334',
+            },
+            amberbar: {
+              100: '#FEF0DB',
+              500: '#D97706',
+              600: '#B45309',
+              700: '#92400E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6C7B2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8A389;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-cream-50 text-espresso-900 font-sans antialiased selection:bg-espresso-700 selection:text-white">
+
+  <!-- Thanh thông báo Toast (thay thế alert) -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2">
+    <div id="toast-content" class="bg-espresso-900 text-cream-50 px-5 py-3 rounded-2xl shadow-xl font-medium text-sm flex items-center gap-2.5 border border-espresso-700">
+      <span id="toast-icon">✨</span>
+      <span id="toast-message">Thông báo</span>
+    </div>
+  </div>
+
+  <!-- Header cố định trên cùng -->
+  <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Logo & Tiêu đề -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-espresso-800 text-cream-50 flex items-center justify-center shadow-md shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-espresso-900 leading-tight">
+                BARISTA & BARTENDER SEE
+              </h1>
+              <p class="text-xs sm:text-sm text-espresso-600 font-medium">
+                Sổ tay công thức (<span id="total-recipes-count">37</span> món) & Checklist đầu ca
+              </p>
+            </div>
+          </div>
+
+          <!-- Nút mở Khay Order trên Mobile -->
+          <button id="mobile-queue-btn" onclick="toggleQueueDrawer(true)" class="md:hidden relative flex items-center gap-2 bg-espresso-800 hover:bg-espresso-700 active:scale-95 text-cream-50 px-3.5 py-2.5 rounded-2xl font-semibold text-sm shadow-md transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span>Khay Order</span>
+            <span id="mobile-queue-badge" class="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+
+        <!-- Thanh chuyển đổi Chế độ: Công thức vs Checklist Đầu Ca -->
+        <div class="flex items-center gap-2 bg-cream-100 p-1.5 rounded-2xl border border-cream-200 self-start md:self-auto">
+          <button
+            id="tab-btn-recipes"
+            onclick="switchMainView('recipes')"
+            class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-espresso-800 text-cream-50 shadow-xs"
+          >
+            <span>📖</span>
+            <span>Công thức pha chế</span>
+          </button>
+          <button
+            id="tab-btn-checklist"
+            onclick="switchMainView('checklist')"
+            class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-espresso-800 hover:bg-cream-200/70"
+          >
+            <span>✅</span>
+            <span>Checklist đầu ca</span>
+            <span id="header-checklist-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-matcha-600 text-white">0/13</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Khu vực tìm kiếm & lọc danh mục (chỉ hiện ở tab Công thức) -->
+      <div id="recipes-header-controls" class="mt-3 pt-3 border-t border-cream-200/70 space-y-2.5">
+        <div class="flex items-center gap-3">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-espresso-600/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Tìm tên món hoặc nguyên liệu (vd: rich, jager, dứa, pepsi...)"
+              class="w-full pl-11 pr-10 py-2.5 bg-white border border-cream-300 focus:border-espresso-700 focus:ring-2 focus:ring-espresso-700/15 rounded-2xl text-sm sm:text-base text-espresso-900 placeholder-espresso-600/50 outline-none transition shadow-2xs"
+            />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-espresso-600 hover:text-espresso-900 p-1 rounded-full">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Nút mở Khay Order trên Desktop -->
+          <button onclick="toggleQueueDrawer(true)" class="hidden md:flex items-center gap-2.5 bg-espresso-800 hover:bg-espresso-700 active:scale-95 text-cream-50 px-4 py-2.5 rounded-2xl font-semibold text-sm shadow-md transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span>Khay Pha Chế</span>
+            <span id="desktop-queue-badge" class="bg-amber-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+
+        <!-- Bộ lọc Danh mục món -->
+        <nav id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Render bằng JS -->
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- CHẾ ĐỘ 1: CÔNG THỨC PHA CHẾ -->
+  <main id="view-recipes" class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- CỘT TRÁI: Danh sách món -->
+      <section class="lg:col-span-5 xl:col-span-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 id="list-heading" class="text-sm font-bold uppercase tracking-wider text-espresso-600">
+            Tất cả món (37)
+          </h2>
+          <span class="text-xs text-espresso-600/80">Chạm để xem & nhân định lượng</span>
+        </div>
+
+        <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+          <!-- Render danh sách card món bằng JS -->
+        </div>
+
+        <!-- Trạng thái không tìm thấy -->
+        <div id="empty-state" class="hidden bg-white border border-cream-200 rounded-3xl p-8 text-center shadow-sm">
+          <div class="w-14 h-14 bg-cream-100 text-espresso-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
+            🔍
+          </div>
+          <h3 class="text-base font-bold text-espresso-900">Không tìm thấy món phù hợp</h3>
+          <p class="text-sm text-espresso-600 mt-1">Thử tìm bằng từ khóa khác hoặc chọn "Tất cả" danh mục.</p>
+          <button onclick="resetFilters()" class="mt-4 px-4 py-2.5 bg-espresso-800 text-cream-50 rounded-xl text-sm font-semibold hover:bg-espresso-700 transition">
+            Đặt lại bộ lọc
+          </button>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: Bảng chi tiết công thức (Desktop hiển thị trực tiếp, Mobile mở dạng Modal/Sheet) -->
+      <section id="detail-panel-wrapper" class="hidden lg:block lg:col-span-7 xl:col-span-7 lg:sticky lg:top-44">
+        <div id="detail-panel" class="bg-white border border-cream-200 rounded-3xl shadow-lg overflow-hidden">
+          <!-- Render chi tiết công thức bằng JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- CHẾ ĐỘ 2: CHECKLIST CÔNG VIỆC ĐẦU CA MỖI NGÀY (SEE - ENJOYER) -->
+  <main id="view-checklist" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-fade-in">
+    <!-- Thẻ Tổng quan & Tiến độ đầu ca -->
+    <div class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-7 shadow-md space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-matcha-100 text-matcha-700 text-xs font-extrabold uppercase tracking-wider mb-2">
+            <span>🌸</span>
+            <span>SEE - Enjoyer • Quy trình đầu ca</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-espresso-900 tracking-tight">
+            Tag Đầu Ca Mỗi Ngày
+          </h2>
+          <p class="text-xs sm:text-sm text-espresso-600 mt-1">
+            Tự động lưu trạng thái trên thiết bị • <span id="checklist-date-label" class="font-semibold text-espresso-800"></span>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 self-start sm:self-center">
+          <button
+            onclick="completeAllShiftTasks()"
+            class="px-3.5 py-2.5 bg-matcha-100 hover:bg-matcha-500/20 text-matcha-700 rounded-2xl text-xs sm:text-sm font-bold transition"
+          >
+            Tick xong hết
+          </button>
+          <button
+            onclick="resetShiftChecklist()"
+            class="px-4 py-2.5 bg-espresso-800 hover:bg-espresso-700 active:scale-95 text-cream-50 rounded-2xl text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Làm mới ca</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh tiến độ hoàn thành -->
+      <div class="bg-cream-100/90 border border-cream-200 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between text-sm font-bold">
+          <span class="text-espresso-800">Tiến độ hoàn thành đầu ca</span>
+          <span id="checklist-progress-text" class="text-matcha-700 font-extrabold">0 / 13 việc (0%)</span>
+        </div>
+        <div class="w-full h-3.5 bg-cream-200 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-matcha-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Thông báo chúc mừng khi hoàn thành 100% -->
+      <div id="checklist-complete-banner" class="hidden bg-matcha-100 border-2 border-matcha-500/40 rounded-2xl p-4 flex items-center gap-3 text-matcha-700">
+        <span class="text-2xl">🎉</span>
+        <div class="text-sm font-bold">
+          Tuyệt vời! Bạn đã hoàn thành toàn bộ công việc đầu ca. Chúc cả team SEE một ca làm việc thật suôn sẻ và đông khách!
+        </div>
+      </div>
+    </div>
+
+    <!-- Danh sách 2 nhóm công việc đầu ca -->
+    <div id="shift-checklist-groups" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- Render bằng JS -->
+    </div>
+
+    <!-- Lời nhắn tinh thần từ ghi chú của quán -->
+    <div class="bg-espresso-900 text-cream-50 rounded-3xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <p class="text-sm sm:text-base font-extrabold text-amber-300">
+          “Hãy làm đủ các tag trên vì một tập thể SEE - Enjoyer ngày càng lớn mạnh”
+        </p>
+        <p class="text-xs sm:text-sm text-cream-200">
+          • Việc tuy nhỏ nhưng ảnh hưởng lớn — Ghi chú quầy SEE
+        </p>
+      </div>
+      <span class="text-2xl shrink-0">🌺</span>
+    </div>
+  </main>
+
+  <!-- MODAL CHI TIẾT TRÊN MOBILE/TABLET (< lg) -->
+  <div id="mobile-detail-modal" class="fixed inset-0 z-40 lg:hidden hidden">
+    <div onclick="closeMobileDetail()" class="fixed inset-0 bg-espresso-900/60 backdrop-blur-xs transition-opacity"></div>
+    <div class="fixed inset-x-0 bottom-0 top-12 bg-cream-50 rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+      <!-- Thanh kéo & nút đóng -->
+      <div class="flex items-center justify-between px-5 py-3.5 bg-white border-b border-cream-200 shrink-0">
+        <span class="text-xs font-bold uppercase tracking-wider text-espresso-600">Chi tiết công thức</span>
+        <button onclick="closeMobileDetail()" class="flex items-center gap-1.5 px-3 py-1.5 bg-cream-100 hover:bg-cream-200 text-espresso-900 rounded-xl text-sm font-semibold transition">
+          <span>Đóng</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="mobile-detail-content" class="flex-1 overflow-y-auto p-4 sm:p-6">
+        <!-- Render cùng nội dung chi tiết bằng JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- NGĂN KÉO KHAY ORDER NHIỀU MÓN (QUEUE DRAWER) -->
+  <div id="queue-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleQueueDrawer(false)" class="fixed inset-0 bg-espresso-900/60 backdrop-blur-xs transition-opacity"></div>
+    <div class="fixed inset-y-0 right-0 w-full max-w-2xl bg-cream-50 shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+      <!-- Header Khay Order -->
+      <div class="px-5 py-4 bg-espresso-900 text-cream-50 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold tracking-tight">Khay Pha Chế (Order Nhiều Món)</h2>
+            <p class="text-xs text-cream-200">Xem toàn bộ công thức & định lượng của đơn hàng hiện tại</p>
+          </div>
+        </div>
+        <button onclick="toggleQueueDrawer(false)" class="p-2.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-cream-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Thanh công cụ nhanh trong Khay Order -->
+      <div id="queue-toolbar" class="px-5 py-3 bg-white border-b border-cream-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="text-sm font-semibold text-espresso-800">
+          Tổng cộng: <span id="queue-total-cups" class="text-amber-600 font-extrabold text-base">0</span> ly
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyQueueText()" class="px-3.5 py-2 bg-cream-100 hover:bg-cream-200 text-espresso-900 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Sao chép đơn</span>
+          </button>
+          <button onclick="clearQueue()" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs sm:text-sm font-semibold transition">
+            Xóa hết khay
+          </button>
+        </div>
+      </div>
+
+      <!-- Danh sách món trong khay -->
+      <div id="queue-items-container" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <!-- Render bằng JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU ĐẦY ĐỦ 37 CÔNG THỨC PHA CHẾ (TỪ TÀI LIỆU 2026)
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'all', name: 'Tất cả', icon: '📋' },
+      { id: 'coffee', name: 'Cà phê & Cacao', icon: '☕' },
+      { id: 'tea', name: 'Trà & Trà sữa', icon: '🧋' },
+      { id: 'other', name: 'Soda & Đá xay', icon: '🥤' },
+      { id: 'matcha', name: 'Matcha', icon: '🍵' },
+      { id: 'alcohol', name: 'Đồ uống có cồn', icon: '🍸' },
+    ];
+
+    const RECIPES = [
+      // --- NHÓM CÀ PHÊ & CACAO ---
+      {
+        id: 'cafe-den',
+        name: 'Cafe đen',
+        category: 'coffee',
+        ingredients: [
+          '40ml cafe',
+          '2 muỗng đường'
+        ],
+        note: 'Đánh bông hoặc khuấy tan đều đường với cafe nóng trước khi cho đá.'
+      },
+      {
+        id: 'cafe-sua',
+        name: 'Cafe sữa',
+        category: 'coffee',
+        ingredients: [
+          '30ml cafe',
+          '5ml caramel',
+          '20ml sữa đặc',
+          '10ml cafe dão (rót lên trên)'
+        ],
+        note: 'Khuấy đều lớp nền 30ml cafe + caramel + sữa đặc với đá, sau đó rót 10ml cafe dão lên trên để tạo tầng.'
+      },
+      {
+        id: 'cafe-muoi',
+        name: 'Cafe muối',
+        category: 'coffee',
+        ingredients: [
+          '40ml cafe',
+          '20ml sữa đặc',
+          'Kem muối đánh bông: 30ml rich lùn + 5ml cafe dão + ít muối'
+        ],
+        note: 'Đánh bông hỗn hợp (30ml rich lùn + 5ml cafe dão + ít muối) đến khi sánh mịn rồi rót lên trên lớp cafe sữa đá.'
+      },
+      {
+        id: 'bac-xiu',
+        name: 'Bạc xỉu',
+        category: 'coffee',
+        ingredients: [
+          '20ml cafe + 20ml cafe dão',
+          '20ml sữa đặc',
+          '80ml sữa tươi',
+          '10ml rich'
+        ],
+        note: 'Rót sữa đặc + sữa tươi + rich xuống dưới với đá, đánh nhẹ hỗn hợp (20ml cafe + 20ml cafe dão) rót lên trên.'
+      },
+      {
+        id: 'bac-xiu-dua',
+        name: 'Bạc xỉu dứa',
+        category: 'coffee',
+        ingredients: [
+          '20ml cafe',
+          '15ml sữa đặc',
+          '60ml sữa tươi',
+          '15ml dứa (syrup/cốt dứa)'
+        ],
+        note: 'Tạo tầng đẹp mắt với lớp sữa dứa bên dưới và lớp cafe đánh bọt bên trên.'
+      },
+      {
+        id: 'bac-xiu-que',
+        name: 'Bạc xỉu quế',
+        category: 'coffee',
+        ingredients: [
+          '20ml cafe',
+          '30ml sữa đặc',
+          '60ml sữa tươi',
+          '1 rắc quế'
+        ],
+        note: 'Rắc bột quế lên trên cùng sau khi hoàn thiện ly để dậy mùi thơm.'
+      },
+      {
+        id: 'cafe-cacao-bac-ha',
+        name: 'Cafe và cacao bạc hà',
+        category: 'coffee',
+        ingredients: [
+          '20ml cafe',
+          '15ml sữa đặc',
+          '60ml sữa tươi',
+          '15ml bạc hà'
+        ],
+        note: 'Kết hợp hương vị cafe, cacao và syrup bạc hà mát lạnh.'
+      },
+      {
+        id: 'milo-muoi',
+        name: 'Milo muối',
+        category: 'coffee',
+        ingredients: [
+          '3 muỗng milo',
+          '40ml nước sôi',
+          '20ml sữa đặc',
+          'Kem muối: 30ml rich lùn + 5ml cafe dão + ít muối'
+        ],
+        note: 'Hòa tan 3 muỗng milo + sữa đặc với 40ml nước sôi, thêm đá rồi phủ lớp kem muối đánh bông lên trên.'
+      },
+      {
+        id: 'cacao-da',
+        name: 'Cacao đá',
+        category: 'coffee',
+        ingredients: [
+          '2 muỗng cacao (cho vào ly nhám)',
+          '40ml nước sôi',
+          '20ml sữa đặc'
+        ],
+        note: 'Dùng ly nhám để đánh tan đều cacao với nước sôi và sữa đặc cho mịn không vón cục.'
+      },
+      {
+        id: 'cacao-sua-dua',
+        name: 'Cacao sữa dừa',
+        category: 'coffee',
+        ingredients: [
+          '10ml sữa dừa',
+          '20ml sữa đặc',
+          '60ml sữa tươi',
+          'Đánh rời rót lên trên: 2 muỗng nhỏ cacao + 40ml nước sôi'
+        ],
+        note: 'Cho hỗn hợp sữa dừa + sữa đặc + sữa tươi vào ly đá trước, sau đó đánh tan rời cacao với nước sôi và rót lên trên.'
+      },
+
+      // --- NHÓM TRÀ & TRÀ SỮA ---
+      {
+        id: 'lipton-chanh',
+        name: 'Lipton chanh',
+        category: 'tea',
+        ingredients: [
+          '1 gói lipton',
+          'Hơn 100ml nước sôi',
+          '8-10ml chanh',
+          '4-5 muỗng đường'
+        ],
+        note: 'Ủ túi lọc lipton với nước sôi khoảng 2-3 phút, vớt bỏ túi lọc rồi khuấy tan đường, thêm chanh và đá.'
+      },
+      {
+        id: 'lipton-sua',
+        name: 'Lipton sữa',
+        category: 'tea',
+        ingredients: [
+          '1 gói lipton',
+          '100ml nước sôi',
+          '30ml sữa đặc'
+        ],
+        note: 'Ủ gói lipton trong 100ml nước sôi, bỏ bã rồi khuấy đều với 30ml sữa đặc.'
+      },
+      {
+        id: 'tra-chanh',
+        name: 'Trà chanh',
+        category: 'tea',
+        ingredients: [
+          '80ml trà',
+          '8ml chanh',
+          '4-5 muỗng đường'
+        ],
+        note: 'Lắc đều với đá để tạo lớp bọt mịn và dậy hương trà.'
+      },
+      {
+        id: 'tra-dua-luoi',
+        name: 'Trà dưa lưới',
+        category: 'tea',
+        ingredients: [
+          '100ml trà',
+          '8ml chanh',
+          '30ml đường',
+          '10ml siro dưa lưới',
+          '20ml nước dưa lưới ngâm',
+          '3 miếng dưa lưới ngâm + nửa muỗng trân châu (topping)'
+        ],
+        note: 'Lắc đều phần nước cốt trà, chanh, đường, siro và nước dưa lưới ngâm trước; trang trí 3 miếng dưa lưới và 0.5 muỗng trân châu lên trên.'
+      },
+      {
+        id: 'tra-viet-quat',
+        name: 'Trà việt quất',
+        category: 'tea',
+        ingredients: [
+          '100ml trà',
+          '30ml việt quất (hoặc 3 muỗng mứt việt quất)',
+          '8-10ml chanh',
+          '2-3 muỗng đường'
+        ],
+        note: 'Khuấy hoặc lắc kỹ để mứt việt quất hòa quyện đều vào nước trà.'
+      },
+      {
+        id: 'tra-lai-mau-don',
+        name: 'Trà Lài Mẫu Đơn',
+        category: 'tea',
+        ingredients: [
+          '100ml trà lài',
+          '20ml syrup kiwi',
+          '10ml chanh',
+          '30ml đường',
+          '2 trái nho xanh cắt đôi'
+        ],
+        note: 'Lắc đều hỗn hợp trà với syrup kiwi, chanh, đường cùng đá; trang trí 2 trái nho xanh cắt đôi.'
+      },
+      {
+        id: 'tra-sua-lai',
+        name: 'Trà sữa lài',
+        category: 'tea',
+        ingredients: [
+          '20ml sữa đặc',
+          '10ml đường',
+          'Ít muối',
+          '10ml rich',
+          '50ml sữa tươi',
+          '80ml trà lài'
+        ],
+        note: 'QUAN TRỌNG: Cho tất cả vào shaker với đá và nhớ lắc đều ít nhất 12 giây để trà sữa béo ngậy, hòa quyện.'
+      },
+      {
+        id: 'tra-tac-thom',
+        name: 'Trà tắc thơm',
+        category: 'tea',
+        ingredients: [
+          '100ml trà',
+          '2 muỗng mứt thơm',
+          '8ml chanh',
+          '30ml đường',
+          '2 muỗng tắc (đặt lên trên)'
+        ],
+        note: 'Lắc đều trà, mứt thơm, chanh, đường với đá; múc 2 muỗng tắc ngâm đặt lên trên cùng.'
+      },
+      {
+        id: 'houjicha',
+        name: 'Houjicha',
+        category: 'tea',
+        ingredients: [
+          '40ml nước sôi',
+          '1 muỗng bột houjicha',
+          '20ml sữa đặc',
+          '60ml sữa tươi'
+        ],
+        note: 'Đánh tan 1 muỗng bột houjicha với 40ml nước sôi trước, sau đó kết hợp cùng sữa đặc và sữa tươi.'
+      },
+
+      // --- NHÓM SODA, ĐÁ XAY & KHÁC ---
+      {
+        id: 'coldbrew-buoi',
+        name: 'Coldbrew Bưởi',
+        category: 'other',
+        ingredients: [
+          '1 muỗng ăn cơm mứt bưởi',
+          '3 muỗng syrup bưởi',
+          '3-4 muỗng đường',
+          '1 scoop đá (xay nhuyễn làm base)',
+          'Tổng 70ml coldbrew (20ml rót đáy ly + 50ml rót lên trên)'
+        ],
+        note: 'LƯU Ý BÙ TRỪ: Xay mứt bưởi + syrup bưởi + đường + 1 scoop đá tới khi nhuyễn (nếu khô có thể thêm tí coldbrew). Rót 20ml coldbrew vào đáy ly -> đổ base đá xay -> rót 50ml coldbrew còn lại lên trên sao cho tổng đủ đúng 70ml coldbrew.'
+      },
+      {
+        id: 'soda-oi-hong',
+        name: 'Soda ổi hồng',
+        category: 'other',
+        ingredients: [
+          '3 muỗng mứt ổi hồng',
+          '10ml chanh',
+          '1 muỗng đường',
+          '7up (rót đến khi đầy ly)'
+        ],
+        note: 'Khuấy đều mứt ổi hồng + chanh + đường dưới đáy ly, thêm đá đầy rồi rót 7up từ từ đến đầy ly.'
+      },
+      {
+        id: 'soda-thom',
+        name: 'Soda thơm',
+        category: 'other',
+        ingredients: [
+          '3 muỗng mứt thơm',
+          '10ml chanh',
+          '1 muỗng đường',
+          '7up (rót đến khi đầy ly)'
+        ],
+        note: 'Khuấy đều mứt thơm + chanh + đường dưới đáy ly, thêm đá rồi rót 7up đầy ly.'
+      },
+      {
+        id: 'da-me',
+        name: 'Đá Me',
+        category: 'other',
+        ingredients: [
+          '3 muỗng me rim',
+          '30ml đường',
+          '8ml chanh',
+          '60ml nước sôi',
+          '15ml sốt me',
+          '1 muỗng đậu phộng rang'
+        ],
+        note: 'Dầm tan me rim với 60ml nước sôi, đường, chanh và sốt me; thêm đá và rắc 1 muỗng đậu phộng lên trên.'
+      },
+      {
+        id: 'sam-dua-sua',
+        name: 'Sâm dứa sữa',
+        category: 'other',
+        ingredients: [
+          '15ml syrup dứa (sâm dứa)',
+          '15ml sữa đặc',
+          '10ml rich',
+          '80ml sữa tươi'
+        ],
+        note: 'Khuấy đều hoặc tạo vân sâm dứa đẹp mắt với hỗn hợp sữa đặc, rich và sữa tươi.'
+      },
+      {
+        id: 'pepberry',
+        name: 'PepBerry',
+        category: 'other',
+        ingredients: [
+          '3 muỗng mứt việt quất',
+          '10ml chanh',
+          '1 muỗng đường',
+          '1 chai pepsi'
+        ],
+        note: 'Khuấy đều mứt việt quất, chanh và đường với đá trước rồi rót Pepsi lên trên.'
+      },
+      {
+        id: 'caramela-cola',
+        name: 'Caramela Cola',
+        category: 'other',
+        ingredients: [
+          '15ml syrup caramel',
+          '15ml chanh',
+          '1 muỗng đường',
+          'Pepsi (rót đầy ly)'
+        ],
+        note: 'Khuấy tan syrup caramel, chanh và đường cùng đá trước khi rót Pepsi.'
+      },
+
+      // --- NHÓM MATCHA ---
+      {
+        id: 'matcha',
+        name: 'Matcha (Chuẩn công thức)',
+        category: 'matcha',
+        ingredients: [
+          'Đúng 1 muỗng bột matcha',
+          '10ml đường nước (hoặc 2 muỗng đường cát)',
+          'Vài hạt muối',
+          '10ml sữa đặc',
+          'Sữa tươi / nước ấm (theo tỷ lệ phục vụ)'
+        ],
+        note: 'LƯU Ý BẮT BUỘC: Nhớ ngâm chổi đánh (chasen) trước khi đánh; KHÔNG được dùng nước vừa sôi (dùng nước ấm ~70-80°C để tránh cháy/đắng trà); nhớ rây/lược lại bột qua vợt mịn và dùng đúng chén nhám Vinamilk để đánh.'
+      },
+
+      // --- NHÓM ĐỒ UỐNG CÓ CỒN (CÔNG THỨC RƯỢU) ---
+      {
+        id: 'highball',
+        name: 'Highball',
+        category: 'alcohol',
+        ingredients: [
+          '40ml rượu whisky',
+          '7up (rót đầy ly)'
+        ],
+        note: 'Cho đá đầy ly cao, rót 40ml whisky rồi rót nhẹ 7up đầy ly, khuấy nhẹ 1-2 vòng giữ gas.'
+      },
+      {
+        id: 'coca-jager',
+        name: 'Coca (Jager 333)',
+        category: 'alcohol',
+        ingredients: [
+          '40ml jager (Jägermeister)',
+          '1 lon bia 333'
+        ],
+        note: 'Phục vụ lạnh sâu với bia 333.'
+      },
+      {
+        id: 'guava-lager',
+        name: 'Guava Lager',
+        category: 'alcohol',
+        ingredients: [
+          '30ml ổi hồng',
+          '5ml chanh',
+          '10ml đường nước',
+          '1 lon bia 333'
+        ],
+        note: 'Lắc hoặc khuấy đều cốt ổi hồng, chanh và đường nước với đá rồi rót bia 333 lên trên.'
+      },
+      {
+        id: 'floral-drinks',
+        name: 'Floral Drinks',
+        category: 'alcohol',
+        ingredients: [
+          '20ml rượu whisky',
+          '1 rắc quế',
+          '10ml chanh',
+          '15ml đường',
+          '3 muỗng mứt việt quất',
+          '3 lá bạc hà',
+          '7up (top up lên trên)'
+        ],
+        note: 'Cho whisky, quế, chanh, đường, mứt việt quất và 3 lá bạc hà vào bình lắc đều với đá, rót ra ly rồi thêm 7up lên trên.'
+      },
+      {
+        id: 'yellow',
+        name: 'Yellow',
+        category: 'alcohol',
+        ingredients: [
+          '40ml whisky',
+          '3 muỗng mứt thơm',
+          '50ml nước cam',
+          '10ml chanh',
+          '5ml đường nước'
+        ],
+        note: 'Lắc kỹ toàn bộ nguyên liệu với đá viên đến khi lạnh sâu.'
+      },
+      {
+        id: 'autumn-walk',
+        name: 'AutumnWalk',
+        category: 'alcohol',
+        ingredients: [
+          '40ml jager (Jägermeister)',
+          '3 muỗng mứt thơm',
+          '40ml nước cam',
+          '10ml chanh',
+          '5ml đường nước'
+        ],
+        note: 'Lắc mạnh tay với đá để thảo mộc Jager hòa quyện cùng vị cam thơm.'
+      },
+      {
+        id: 'whisky-coke',
+        name: 'Whisky & Coke',
+        category: 'alcohol',
+        ingredients: [
+          '40ml whisky',
+          'Pepsi (rót đầy ly)'
+        ],
+        note: 'Rót 40ml whisky vào ly đá, thêm Pepsi đầy ly và trang trí lát chanh nếu có.'
+      },
+      {
+        id: 'heavy-coffee',
+        name: 'HeavyCoffee',
+        category: 'alcohol',
+        ingredients: [
+          '40ml whisky',
+          '0.5 muỗng cacao (nửa muỗng)',
+          '30ml sữa tươi',
+          '30ml sữa đặc',
+          '30ml cafe'
+        ],
+        note: 'Lắc đều tất cả nguyên liệu với đá để tạo lớp bọt cafe cacao béo mịn.'
+      },
+      {
+        id: 'tra-vinh',
+        name: 'TraVinh',
+        category: 'alcohol',
+        ingredients: [
+          '50ml rượu Xuân Thạnh',
+          '15ml chanh',
+          '10ml đường',
+          'Sting (rót đầy ly)'
+        ],
+        note: 'Khuấy hoặc lắc nhẹ cốt rượu Xuân Thạnh + chanh + đường với đá rồi rót Sting lên trên.'
+      },
+      {
+        id: 'ha-noi',
+        name: 'HaNoi',
+        category: 'alcohol',
+        ingredients: [
+          '50ml rượu mơ',
+          '2 muỗng mứt việt quất',
+          '15ml chanh',
+          '10ml đường'
+        ],
+        note: 'Lắc đều rượu mơ, mứt việt quất, chanh và đường với đá viên.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (STATE) & CHECKLIST ĐẦU CA SEE
+    // =========================================================================
+    const SHIFT_TASKS = [
+      // Nhóm 1: Quầy bar & Chuẩn bị nguyên liệu
+      { id: 'task-1', group: 'bar', title: 'Kiểm tủ', note: 'Kiểm tra nhiệt độ & hàng tồn trong tủ mát/tủ đông' },
+      { id: 'task-2', group: 'bar', title: 'Check đá + nguyên liệu', note: 'Đảm bảo đủ đá bi, sữa, syrup, mứt, topping cho ca' },
+      { id: 'task-3', group: 'bar', title: 'Nấu cafe, trà, đường', note: 'Ủ cốt trà, pha phin/máy cafe và nấu nước đường chuẩn bị' },
+      { id: 'task-4', group: 'bar', title: 'Cúng', note: 'Thắp nhang / chuẩn bị bàn thờ đầu ngày' },
+      { id: 'task-5', group: 'bar', title: 'Chợ múi ăn', note: 'Mua/chuẩn bị đồ ăn nhẹ, trái cây tươi trong ngày' },
+
+      // Nhóm 2: Vệ sinh không gian & Thái độ phục vụ
+      { id: 'task-6', group: 'space', title: 'Quét nhà + lau sàn', note: 'Làm sạch toàn bộ sàn khu vực khách ngồi và quầy bar' },
+      { id: 'task-7', group: 'space', title: 'Lau bàn', note: 'Lau sạch mặt bàn, sắp xếp ghế ngay ngắn' },
+      { id: 'task-8', group: 'space', title: 'Lau cửa sổ (2 lần/tuần)', note: 'Kiểm tra lịch lau kính cửa sổ định kỳ 2 lần mỗi tuần' },
+      { id: 'task-9', group: 'space', title: 'Lau 3 gương của quán', note: 'Xịt kính và lau sạch không để vệt mờ trên cả 3 gương' },
+      { id: 'task-10', group: 'space', title: 'Lau cửa kính Tiệm Vàng', note: 'Lau sạch mặt kính khu vực phía Tiệm Vàng' },
+      { id: 'task-11', group: 'space', title: 'Quét ban công, mạng nhện', note: 'Quét dọn ban công và kiểm tra mạng nhện trên trần/góc tường' },
+      { id: 'task-12', group: 'space', title: 'Tưới cây', note: 'Tưới nước vừa đủ cho các chậu cây xanh của quán' },
+      { id: 'task-13', group: 'space', title: 'Nhớ chào và niềm nở với mọi người', note: 'Luôn mỉm cười, chào đón khách và đồng đội thật nhiệt tình' }
+    ];
+
+    const STORAGE_KEY_SHIFT = 'see_shift_checklist_v1';
+
+    function loadShiftState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SHIFT);
+        return saved ? JSON.parse(saved) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveShiftState(checkedMap) {
+      try {
+        localStorage.setItem(STORAGE_KEY_SHIFT, JSON.stringify(checkedMap));
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn storage
+      }
+    }
+
+    let state = {
+      activeView: 'recipes', // 'recipes' | 'checklist'
+      selectedCategory: 'all',
+      searchQuery: '',
+      selectedRecipeId: RECIPES[0].id,
+      multiplier: 1,
+      checkedIngredients: {},
+      queue: [],
+      shiftChecked: loadShiftState()
+    };
+
+    // =========================================================================
+    // 3. TIỆN ÍCH XỬ LÝ CHUỖI & NHÂN ĐỊNH LƯỢNG SỐ HỌC
+    // =========================================================================
+    function removeVietnameseTones(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    }
+
+    function formatNumber(num) {
+      return Number.isInteger(num) ? num.toString() : parseFloat(num.toFixed(1)).toString();
+    }
+
+    function scaleIngredientText(text, multiplier) {
+      if (multiplier === 1) return text;
+      const unitPattern = /(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*(ml|muỗng|gói|trái|miếng|rắc|scoop|chai)\b/gi;
+
+      return text.replace(unitPattern, (match, num1, num2, unit) => {
+        const scaled1 = formatNumber(parseFloat(num1) * multiplier);
+        if (num2) {
+          const scaled2 = formatNumber(parseFloat(num2) * multiplier);
+          return `${scaled1}-${scaled2}${unit.toLowerCase() === 'ml' ? 'ml' : ' ' + unit}`;
+        }
+        return `${scaled1}${unit.toLowerCase() === 'ml' ? 'ml' : ' ' + unit}`;
+      });
+    }
+
+    function getCategoryMeta(catId) {
+      return CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+    }
+
+    function getCategoryTheme(catId) {
+      switch (catId) {
+        case 'coffee':
+          return {
+            bgLight: 'bg-amber-900/10',
+            textAccent: 'text-espresso-800',
+            borderAccent: 'border-espresso-700/30',
+            pill: 'bg-espresso-800 text-cream-50'
+          };
+        case 'tea':
+          return {
+            bgLight: 'bg-amber-500/10',
+            textAccent: 'text-amber-800',
+            borderAccent: 'border-amber-500/30',
+            pill: 'bg-amber-700 text-white'
+          };
+        case 'matcha':
+          return {
+            bgLight: 'bg-matcha-100',
+            textAccent: 'text-matcha-700',
+            borderAccent: 'border-matcha-500/30',
+            pill: 'bg-matcha-600 text-white'
+          };
+        case 'alcohol':
+          return {
+            bgLight: 'bg-amberbar-100',
+            textAccent: 'text-amberbar-700',
+            borderAccent: 'border-amberbar-500/30',
+            pill: 'bg-amberbar-600 text-white'
+          };
+        default:
+          return {
+            bgLight: 'bg-sky-500/10',
+            textAccent: 'text-sky-800',
+            borderAccent: 'border-sky-500/30',
+            pill: 'bg-sky-700 text-white'
+          };
+      }
+    }
+
+    // =========================================================================
+    // 4. HIỂN THỊ THÔNG BÁO TOAST (KHÔNG DÙNG ALERT)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(message, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 5. RENDER DANH MỤC & DANH SÁCH MÓN
+    // =========================================================================
+    function getFilteredRecipes() {
+      const q = removeVietnameseTones(state.searchQuery.trim());
+      return RECIPES.filter(r => {
+        const matchCat = state.selectedCategory === 'all' || r.category === state.selectedCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+
+        const nameMatch = removeVietnameseTones(r.name).includes(q);
+        const ingMatch = r.ingredients.some(ing => removeVietnameseTones(ing).includes(q));
+        return nameMatch || ingMatch;
+      });
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const count = cat.id === 'all'
+          ? RECIPES.length
+          : RECIPES.filter(r => r.category === cat.id).length;
+        const isActive = state.selectedCategory === cat.id;
+
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shrink-0 ${
+              isActive
+                ? 'bg-espresso-800 text-cream-50 shadow-sm'
+                : 'bg-white text-espresso-800 border border-cream-200 hover:bg-cream-100'
+            }"
+          >
+            <span>${cat.icon}</span>
+            <span>${cat.name}</span>
+            <span class="ml-0.5 text-[11px] px-1.5 py-0.2 rounded-full ${
+              isActive ? 'bg-espresso-600 text-cream-100' : 'bg-cream-100 text-espresso-600'
+            }">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRecipeList() {
+      const filtered = getFilteredRecipes();
+      const grid = document.getElementById('recipe-grid');
+      const emptyState = document.getElementById('empty-state');
+      const heading = document.getElementById('list-heading');
+
+      const catName = getCategoryMeta(state.selectedCategory).name;
+      heading.textContent = `${catName} (${filtered.length} món)`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(recipe => {
+        const isSelected = recipe.id === state.selectedRecipeId;
+        const catMeta = getCategoryMeta(recipe.category);
+        const theme = getCategoryTheme(recipe.category);
+        const previewSummary = recipe.ingredients.slice(0, 3).join(' • ') + (recipe.ingredients.length > 3 ? '...' : '');
+
+        return `
+          <div
+            onclick="selectRecipe('${recipe.id}', true)"
+            class="group cursor-pointer rounded-2xl p-4 transition-all border ${
+              isSelected
+                ? 'bg-espresso-900 text-cream-50 border-espresso-900 shadow-md ring-2 ring-espresso-700/20'
+                : 'bg-white hover:bg-cream-100/60 text-espresso-900 border-cream-200 shadow-2xs'
+            }"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${
+                    isSelected ? 'bg-espresso-700 text-amber-300' : `${theme.bgLight} ${theme.textAccent}`
+                  }">
+                    ${catMeta.icon} ${catMeta.name}
+                  </span>
+                  ${recipe.note && recipe.note.includes('LƯU Ý') || recipe.note && recipe.note.includes('QUAN TRỌNG') ? `
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold ${
+                      isSelected ? 'bg-amber-500/20 text-amber-300' : 'bg-amber-100 text-amber-800'
+                    }">
+                      ⚠️ Có lưu ý
+                    </span>
+                  ` : ''}
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">
+                  ${recipe.name}
+                </h3>
+              </div>
+
+              <!-- Nút thêm nhanh 1 ly vào Khay Order -->
+              <button
+                onclick="event.stopPropagation(); addToQueue('${recipe.id}', 1)"
+                title="Thêm 1 ly vào Khay Order"
+                class="p-2.5 rounded-xl shrink-0 transition active:scale-90 ${
+                  isSelected
+                    ? 'bg-amber-500 hover:bg-amber-400 text-espresso-900 font-bold'
+                    : 'bg-cream-100 hover:bg-espresso-800 text-espresso-800 hover:text-cream-50'
+                }"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+              </button>
+            </div>
+
+            <p class="mt-2 text-xs line-clamp-2 ${isSelected ? 'text-cream-200' : 'text-espresso-600'}">
+              ${previewSummary}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. RENDER BẢNG CHI TIẾT CÔNG THỨC (DESKTOP & MOBILE)
+    // =========================================================================
+    function buildDetailHTML(recipe) {
+      const catMeta = getCategoryMeta(recipe.category);
+      const theme = getCategoryTheme(recipe.category);
+      const mult = state.multiplier;
+
+      const ingredientsHTML = recipe.ingredients.map((rawIng, idx) => {
+        const scaledIng = scaleIngredientText(rawIng, mult);
+        const checkKey = `${recipe.id}-${idx}`;
+        const isChecked = !!state.checkedIngredients[checkKey];
+
+        return `
+          <div
+            onclick="toggleIngredientCheck('${recipe.id}', ${idx})"
+            class="flex items-center gap-3.5 p-3.5 rounded-2xl border cursor-pointer select-none transition-all ${
+              isChecked
+                ? 'bg-matcha-100/60 border-matcha-500/40 text-espresso-600'
+                : 'bg-cream-50/70 hover:bg-cream-100/80 border-cream-200 text-espresso-900'
+            }"
+          >
+            <div class="w-6 h-6 rounded-lg flex items-center justify-center border-2 transition shrink-0 ${
+              isChecked
+                ? 'bg-matcha-600 border-matcha-600 text-white'
+                : 'border-cream-300 bg-white'
+            }">
+              ${isChecked ? `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              ` : ''}
+            </div>
+
+            <div class="flex-1 font-semibold text-sm sm:text-base leading-snug ${isChecked ? 'line-through opacity-60' : ''}">
+              ${scaledIng}
+            </div>
+
+            ${mult > 1 ? `
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 shrink-0">
+                ${mult}x
+              </span>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const presetMultipliers = [1, 2, 3, 5, 10];
+
+      return `
+        <div class="p-5 sm:p-7 space-y-6">
+          <!-- Header món -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-cream-200">
+            <div class="space-y-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold ${theme.pill}">
+                ${catMeta.icon} ${catMeta.name}
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-espresso-900 tracking-tight">
+                ${recipe.name}
+              </h2>
+            </div>
+
+            <!-- Bộ chọn nhân số lượng ly -->
+            <div class="bg-cream-100 p-2.5 rounded-2xl border border-cream-200 shrink-0">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-espresso-600 mb-1.5 px-1">
+                Nhân định lượng (Số ly)
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${presetMultipliers.map(num => `
+                  <button
+                    onclick="setMultiplier(${num})"
+                    class="w-9 h-9 rounded-xl font-extrabold text-xs sm:text-sm transition ${
+                      mult === num
+                        ? 'bg-espresso-800 text-cream-50 shadow-xs'
+                        : 'bg-white text-espresso-800 hover:bg-cream-200'
+                    }"
+                  >
+                    ${num}x
+                  </button>
+                `).join('')}
+                <input
+                  type="number"
+                  min="1"
+                  max="50"
+                  value="${mult}"
+                  onchange="setMultiplier(this.value)"
+                  aria-label="Số ly tùy chỉnh"
+                  class="w-12 h-9 text-center bg-white border border-cream-300 rounded-xl font-extrabold text-sm text-espresso-900 focus:border-espresso-700 outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Danh sách nguyên liệu có checklist -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-espresso-600">
+                Định lượng nguyên liệu (${mult} ly)
+              </h3>
+              <button onclick="resetChecklist('${recipe.id}')" class="text-xs font-semibold text-espresso-600 hover:text-espresso-900 underline">
+                Bỏ đánh dấu hết
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${ingredientsHTML}
+            </div>
+          </div>
+
+          <!-- Khung Lưu ý pha chế -->
+          ${recipe.note ? `
+            <div class="bg-amber-50 border-2 border-amber-300/80 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0 text-lg font-bold">
+                💡
+              </div>
+              <div class="space-y-1">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+                  Cách pha & Lưu ý quầy bar
+                </h4>
+                <p class="text-sm text-amber-950 leading-relaxed font-medium">
+                  ${recipe.note}
+                </p>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Thanh hành động dưới cùng -->
+          <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <button
+              onclick="addToQueue('${recipe.id}', ${mult})"
+              class="flex-1 bg-espresso-800 hover:bg-espresso-700 active:scale-[0.99] text-cream-50 py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Thêm ${mult} ly "${recipe.name}" vào Khay Order</span>
+            </button>
+
+            <button
+              onclick="copySingleRecipe('${recipe.id}', ${mult})"
+              class="py-3.5 px-4 bg-cream-100 hover:bg-cream-200 text-espresso-900 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2 shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Sao chép</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDetailPanel() {
+      const recipe = RECIPES.find(r => r.id === state.selectedRecipeId) || RECIPES[0];
+      const html = buildDetailHTML(recipe);
+      document.getElementById('detail-panel').innerHTML = html;
+      document.getElementById('mobile-detail-content').innerHTML = html;
+    }
+
+    // =========================================================================
+    // 7. QUẢN LÝ KHAY ORDER NHIỀU MÓN (QUEUE)
+    // =========================================================================
+    function addToQueue(recipeId, qty = 1) {
+      const existing = state.queue.find(item => item.recipeId === recipeId);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.queue.push({
+          recipeId,
+          qty,
+          checked: {}
+        });
+      }
+      updateQueueBadges();
+      renderQueueDrawer();
+      const recipe = RECIPES.find(r => r.id === recipeId);
+      showToast(`Đã thêm ${qty} ly ${recipe ? recipe.name : ''} vào Khay Order`, '🍹');
+    }
+
+    function updateQueueItemQty(recipeId, delta) {
+      const idx = state.queue.findIndex(item => item.recipeId === recipeId);
+      if (idx === -1) return;
+      state.queue[idx].qty += delta;
+      if (state.queue[idx].qty <= 0) {
+        state.queue.splice(idx, 1);
+      }
+      updateQueueBadges();
+      renderQueueDrawer();
+    }
+
+    function toggleQueueIngredient(recipeId, ingIdx) {
+      const item = state.queue.find(i => i.recipeId === recipeId);
+      if (!item) return;
+      item.checked[ingIdx] = !item.checked[ingIdx];
+      renderQueueDrawer();
+    }
+
+    function clearQueue() {
+      state.queue = [];
+      updateQueueBadges();
+      renderQueueDrawer();
+      showToast('Đã làm trống Khay Order', '🧹');
+    }
+
+    function updateQueueBadges() {
+      const totalCups = state.queue.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('mobile-queue-badge').textContent = totalCups;
+      document.getElementById('desktop-queue-badge').textContent = totalCups;
+      document.getElementById('queue-total-cups').textContent = totalCups;
+    }
+
+    function renderQueueDrawer() {
+      const container = document.getElementById('queue-items-container');
+      updateQueueBadges();
+
+      if (state.queue.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-cream-200 rounded-3xl p-10 text-center my-6">
+            <div class="w-16 h-16 bg-cream-100 text-espresso-700 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+              🧋
+            </div>
+            <h3 class="text-lg font-extrabold text-espresso-900">Khay Order đang trống</h3>
+            <p class="text-sm text-espresso-600 mt-1.5 max-w-xs mx-auto">
+              Bấm dấu <strong>+</strong> trên danh sách món hoặc nút <strong>"Thêm vào Khay Order"</strong> để gom nhiều món cùng lúc.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.queue.map(item => {
+        const recipe = RECIPES.find(r => r.id === item.recipeId);
+        if (!recipe) return '';
+        const catMeta = getCategoryMeta(recipe.category);
+
+        const ingList = recipe.ingredients.map((rawIng, idx) => {
+          const scaled = scaleIngredientText(rawIng, item.qty);
+          const done = !!item.checked[idx];
+          return `
+            <div
+              onclick="toggleQueueIngredient('${recipe.id}', ${idx})"
+              class="flex items-center gap-2.5 py-2 px-3 rounded-xl cursor-pointer transition ${
+                done ? 'bg-matcha-100/70 text-espresso-600 line-through opacity-65' : 'bg-cream-50 hover:bg-cream-100 text-espresso-900'
+              }"
+            >
+              <span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs shrink-0 ${
+                done ? 'bg-matcha-600 border-matcha-600 text-white' : 'bg-white border-cream-300'
+              }">
+                ${done ? '✓' : ''}
+              </span>
+              <span class="text-sm font-semibold">${scaled}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white border border-cream-200 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-cream-200">
+              <div>
+                <span class="text-xs font-bold text-espresso-600">${catMeta.icon} ${catMeta.name}</span>
+                <h3 class="text-lg font-extrabold text-espresso-900">
+                  ${recipe.name} <span class="text-amber-600">(${item.qty} ly)</span>
+                </h3>
+              </div>
+
+              <!-- Tăng/giảm số lượng ly -->
+              <div class="flex items-center gap-1.5 bg-cream-100 p-1 rounded-xl border border-cream-200">
+                <button onclick="updateQueueItemQty('${recipe.id}', -1)" class="w-8 h-8 rounded-lg bg-white hover:bg-cream-200 font-extrabold text-espresso-900 transition">
+                  −
+                </button>
+                <span class="w-8 text-center font-extrabold text-sm text-espresso-900">${item.qty}</span>
+                <button onclick="updateQueueItemQty('${recipe.id}', 1)" class="w-8 h-8 rounded-lg bg-espresso-800 hover:bg-espresso-700 font-extrabold text-cream-50 transition">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              ${ingList}
+            </div>
+
+            ${recipe.note ? `
+              <div class="text-xs bg-amber-50 text-amber-900 px-3 py-2 rounded-xl border border-amber-200 font-medium">
+                💡 ${recipe.note}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function fallbackCopyText(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép công thức vào bộ nhớ tạm!', '📋');
+      } catch (err) {
+        showToast('Không thể sao chép tự động', '⚠️');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copySingleRecipe(recipeId, mult) {
+      const recipe = RECIPES.find(r => r.id === recipeId);
+      if (!recipe) return;
+      const lines = [
+        `🍹 ${recipe.name.toUpperCase()} (${mult} ly)`,
+        ...recipe.ingredients.map(i => `- ${scaleIngredientText(i, mult)}`),
+        recipe.note ? `💡 Lưu ý: ${recipe.note}` : ''
+      ].filter(Boolean);
+      fallbackCopyText(lines.join('\n'));
+    }
+
+    function copyQueueText() {
+      if (state.queue.length === 0) {
+        showToast('Khay Order đang trống!', 'ℹ️');
+        return;
+      }
+      const lines = ['📋 ĐƠN PHA CHẾ HIỆN TẠI:'];
+      state.queue.forEach(item => {
+        const recipe = RECIPES.find(r => r.id === item.recipeId);
+        if (!recipe) return;
+        lines.push(`\n▶ ${recipe.name} x${item.qty} ly:`);
+        recipe.ingredients.forEach(ing => {
+          lines.push(`  • ${scaleIngredientText(ing, item.qty)}`);
+        });
+      });
+      fallbackCopyText(lines.join('\n'));
+    }
+
+    // =========================================================================
+    // 8. CÁC HÀM TƯƠNG TÁC NGƯỜI DÙNG & CHECKLIST ĐẦU CA
+    // =========================================================================
+    function switchMainView(view) {
+      state.activeView = view;
+      const recipesMain = document.getElementById('view-recipes');
+      const checklistMain = document.getElementById('view-checklist');
+      const recipesControls = document.getElementById('recipes-header-controls');
+      const mobileQueueBtn = document.getElementById('mobile-queue-btn');
+
+      const btnRecipes = document.getElementById('tab-btn-recipes');
+      const btnChecklist = document.getElementById('tab-btn-checklist');
+
+      if (view === 'recipes') {
+        recipesMain.classList.remove('hidden');
+        checklistMain.classList.add('hidden');
+        recipesControls.classList.remove('hidden');
+        mobileQueueBtn.classList.remove('hidden');
+
+        btnRecipes.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-espresso-800 text-cream-50 shadow-xs';
+        btnChecklist.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-espresso-800 hover:bg-cream-200/70';
+      } else {
+        recipesMain.classList.add('hidden');
+        checklistMain.classList.remove('hidden');
+        recipesControls.classList.add('hidden');
+        mobileQueueBtn.classList.add('hidden');
+
+        btnChecklist.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-espresso-800 text-cream-50 shadow-xs';
+        btnRecipes.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-espresso-800 hover:bg-cream-200/70';
+        renderShiftChecklist();
+      }
+    }
+
+    function toggleShiftTask(taskId) {
+      state.shiftChecked[taskId] = !state.shiftChecked[taskId];
+      saveShiftState(state.shiftChecked);
+      renderShiftChecklist();
+    }
+
+    function completeAllShiftTasks() {
+      SHIFT_TASKS.forEach(t => {
+        state.shiftChecked[t.id] = true;
+      });
+      saveShiftState(state.shiftChecked);
+      renderShiftChecklist();
+      showToast('Đã đánh dấu hoàn thành toàn bộ 13 việc đầu ca!', '🎉');
+    }
+
+    function resetShiftChecklist() {
+      state.shiftChecked = {};
+      saveShiftState(state.shiftChecked);
+      renderShiftChecklist();
+      showToast('Đã làm mới bảng Checklist cho ca tiếp theo', '🔄');
+    }
+
+    function renderShiftChecklist() {
+      const total = SHIFT_TASKS.length;
+      const doneCount = SHIFT_TASKS.filter(t => !!state.shiftChecked[t.id]).length;
+      const percent = Math.round((doneCount / total) * 100);
+
+      const headerBadge = document.getElementById('header-checklist-badge');
+      if (headerBadge) {
+        headerBadge.textContent = `${doneCount}/${total}`;
+      }
+
+      const progressText = document.getElementById('checklist-progress-text');
+      const progressBar = document.getElementById('checklist-progress-bar');
+      const completeBanner = document.getElementById('checklist-complete-banner');
+
+      if (progressText) progressText.textContent = `${doneCount} / ${total} việc (${percent}%)`;
+      if (progressBar) progressBar.style.width = `${percent}%`;
+      if (completeBanner) {
+        if (doneCount === total) {
+          completeBanner.classList.remove('hidden');
+        } else {
+          completeBanner.classList.add('hidden');
+        }
+      }
+
+      const groupsMeta = [
+        { id: 'bar', title: 'Quầy Bar & Chuẩn Bị', icon: '☕', subtitle: 'Kiểm kê, nấu cốt & chuẩn bị đầu ngày' },
+        { id: 'space', title: 'Vệ Sinh & Không Gian', icon: '✨', subtitle: 'Dọn dẹp quán sạch đẹp & đón khách' }
+      ];
+
+      const container = document.getElementById('shift-checklist-groups');
+      if (!container) return;
+
+      container.innerHTML = groupsMeta.map(group => {
+        const tasks = SHIFT_TASKS.filter(t => t.group === group.id);
+        const groupDone = tasks.filter(t => !!state.shiftChecked[t.id]).length;
+
+        return `
+          <div class="bg-white border border-cream-200 rounded-3xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-cream-200">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-cream-100 flex items-center justify-center text-lg">${group.icon}</span>
+                <div>
+                  <h3 class="text-base font-extrabold text-espresso-900">${group.title}</h3>
+                  <p class="text-xs text-espresso-600">${group.subtitle}</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                groupDone === tasks.length ? 'bg-matcha-100 text-matcha-700' : 'bg-cream-100 text-espresso-700'
+              }">
+                ${groupDone}/${tasks.length}
+              </span>
+            </div>
+
+            <div class="space-y-2.5">
+              ${tasks.map(task => {
+                const isDone = !!state.shiftChecked[task.id];
+                return `
+                  <div
+                    onclick="toggleShiftTask('${task.id}')"
+                    class="flex items-start gap-3.5 p-3.5 rounded-2xl border cursor-pointer select-none transition-all ${
+                      isDone
+                        ? 'bg-matcha-100/60 border-matcha-500/40 text-espresso-600'
+                        : 'bg-cream-50/70 hover:bg-cream-100/80 border-cream-200 text-espresso-900'
+                    }"
+                  >
+                    <div class="w-6 h-6 mt-0.5 rounded-lg flex items-center justify-center border-2 transition shrink-0 ${
+                      isDone
+                        ? 'bg-matcha-600 border-matcha-600 text-white'
+                        : 'border-cream-300 bg-white'
+                    }">
+                      ${isDone ? `
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ` : ''}
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm sm:text-base font-bold leading-snug ${isDone ? 'line-through opacity-65' : ''}">
+                        ${task.title}
+                      </p>
+                      <p class="text-xs text-espresso-600 mt-0.5 ${isDone ? 'opacity-60' : ''}">
+                        ${task.note}
+                      </p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      state.selectedCategory = catId;
+      renderCategories();
+      renderRecipeList();
+    }
+
+    function selectRecipe(recipeId, openMobile = false) {
+      state.selectedRecipeId = recipeId;
+      state.multiplier = 1;
+      renderRecipeList();
+      renderDetailPanel();
+
+      if (openMobile && window.innerWidth < 1024) {
+        document.getElementById('mobile-detail-modal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeMobileDetail() {
+      document.getElementById('mobile-detail-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function setMultiplier(val) {
+      const parsed = Math.max(1, Math.min(50, parseInt(val, 10) || 1));
+      state.multiplier = parsed;
+      renderDetailPanel();
+    }
+
+    function toggleIngredientCheck(recipeId, idx) {
+      const key = `${recipeId}-${idx}`;
+      state.checkedIngredients[key] = !state.checkedIngredients[key];
+      renderDetailPanel();
+    }
+
+    function resetChecklist(recipeId) {
+      Object.keys(state.checkedIngredients).forEach(key => {
+        if (key.startsWith(`${recipeId}-`)) {
+          delete state.checkedIngredients[key];
+        }
+      });
+      renderDetailPanel();
+    }
+
+    function toggleQueueDrawer(show) {
+      const drawer = document.getElementById('queue-drawer');
+      if (show) {
+        renderQueueDrawer();
+        drawer.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        drawer.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      state.searchQuery = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderRecipeList();
+      input.focus();
+    }
+
+    function resetFilters() {
+      state.selectedCategory = 'all';
+      clearSearch();
+      renderCategories();
+      renderRecipeList();
+    }
+
+    // Lắng nghe sự kiện tìm kiếm
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (state.searchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderRecipeList();
+    });
+
+    // Khởi tạo giao diện ban đầu
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('total-recipes-count').textContent = RECIPES.length;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+      const dateEl = document.getElementById('checklist-date-label');
+      if (dateEl) dateEl.textContent = dateStr;
+
+      renderCategories();
+      renderRecipeList();
+      renderDetailPanel();
+      updateQueueBadges();
+      renderShiftChecklist();
+    });
+  </script>
+</body>
+</html>
